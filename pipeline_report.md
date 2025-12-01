@@ -23,7 +23,7 @@ Base plan:
   "AnalyzeResults"
 ]
 
-LLM write-up located at: C:\Users\vishv\Downloads\AI project\src\llm_writeup.md
+LLM write-up located at: /Users/mukeshkumarbagaria/Downloads/personal/AI-project/src/llm_writeup.md
 
 RL baseline avg return: 0.240
 RL recent avg return: 0.021

@@ -24,3 +24,8 @@ Contradicting evidence: [CITATION: P2] Mixed evidence on attention head scaling 
 
 ## Plan summary
 See CI plan
+
+---
+
+### Note on Hallucination Constraints
+To constrain hallucinations, the prompt explicitly requires citation placeholders (e.g., [CITATION: ID]) for every factual claim. It also instructs the model to state 'no supporting evidence' if a claim cannot be backed by the provided context. By conditioning the generation strictly on the provided BN posterior and retrieved evidence snippets, we minimize the risk of inventing facts.

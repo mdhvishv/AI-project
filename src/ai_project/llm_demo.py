@@ -21,7 +21,14 @@ def run():
     prompt = llm_prompt.generate_prompt(top, retrieval, plan_summary="DefineVariables -> ChooseDatasets -> RunPilot -> AnalyzeResults")
     OUT_PROMPT.write_text(prompt)
     writeup = llm_prompt.deterministic_writeup(top, retrieval, plan_summary="See CI plan")
-    OUT_WRITEUP.write_text(writeup)
+    
+    # Add note on hallucination constraints
+    note = "\n\n---\n\n### Note on Hallucination Constraints\n"
+    note += "To constrain hallucinations, the prompt explicitly requires citation placeholders (e.g., [CITATION: ID]) for every factual claim. "
+    note += "It also instructs the model to state 'no supporting evidence' if a claim cannot be backed by the provided context. "
+    note += "By conditioning the generation strictly on the provided BN posterior and retrieved evidence snippets, we minimize the risk of inventing facts."
+    
+    OUT_WRITEUP.write_text(writeup + note)
     print("Wrote prompt to", OUT_PROMPT)
     print("Wrote example write-up to", OUT_WRITEUP)
 
