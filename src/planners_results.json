@@ -1,12 +1,88 @@
 {
-  "base_plan": [
-    "DefineVariables",
-    "ChooseDatasets",
-    "SelectBaselines",
-    "DesignAblations",
-    "RunPilot",
-    "AnalyzeResults"
-  ],
+  "hypothesis": {
+    "id": "H1",
+    "desc": "Increasing attention heads in multilingual transformers improves multi-step reasoning"
+  },
+  "graphplan": {
+    "plan": [
+      "SelectBaselines",
+      "DefineVariables",
+      "DesignAblations",
+      "ChooseDatasets",
+      "RunPilot",
+      "RiskCheck",
+      "AnalyzeResults"
+    ],
+    "mutexes": [],
+    "causal_links": [
+      [
+        "RunPilot",
+        "PilotRun",
+        "AnalyzeResults"
+      ],
+      [
+        "ChooseDatasets",
+        "DatasetsChosen",
+        "RiskCheck"
+      ],
+      [
+        "DesignAblations",
+        "AblationsDesigned",
+        "RunPilot"
+      ],
+      [
+        "DefineVariables",
+        "VariablesDefined",
+        "ChooseDatasets"
+      ],
+      [
+        "SelectBaselines",
+        "BaselinesSelected",
+        "DesignAblations"
+      ],
+      [
+        "ChooseDatasets",
+        "DatasetsChosen",
+        "RiskCheck"
+      ],
+      [
+        "ChooseDatasets",
+        "DatasetsChosen",
+        "SelectBaselines"
+      ],
+      [
+        "DefineVariables",
+        "VariablesDefined",
+        "ChooseDatasets"
+      ]
+    ],
+    "ordering": [
+      [
+        "RunPilot",
+        "AnalyzeResults"
+      ],
+      [
+        "ChooseDatasets",
+        "RiskCheck"
+      ],
+      [
+        "DesignAblations",
+        "RunPilot"
+      ],
+      [
+        "DefineVariables",
+        "ChooseDatasets"
+      ],
+      [
+        "SelectBaselines",
+        "DesignAblations"
+      ],
+      [
+        "ChooseDatasets",
+        "SelectBaselines"
+      ]
+    ]
+  },
   "pop": {
     "base": [
       "DefineVariables",
@@ -15,24 +91,44 @@
       "DesignAblations",
       "RunPilot",
       "AnalyzeResults",
-      "RiskCheck"
+      "RiskCheck",
+      "ExpandData",
+      "ReRunPilot",
+      "FullRun"
     ],
     "branches": {
-      "if_small_effect": [
-        "ExpandData",
-        "ReRunPilot",
-        "AnalyzeResults"
-      ],
-      "else_proceed": [
-        "DefineVariables",
-        "ChooseDatasets",
-        "SelectBaselines",
-        "DesignAblations",
-        "RunPilot",
-        "AnalyzeResults",
-        "RiskCheck",
-        "FullRun"
-      ]
-    }
+      "if_pilot_effect_size_lt_tau": {
+        "condition": "pilot_effect_size < 0.03",
+        "actions": [
+          "DefineVariables",
+          "ChooseDatasets",
+          "SelectBaselines",
+          "DesignAblations",
+          "RunPilot",
+          "ExpandData",
+          "ReRunPilot",
+          "AnalyzeResults",
+          "RiskCheck"
+        ]
+      },
+      "else_pilot_effect_size_ge_tau": {
+        "condition": "pilot_effect_size >= 0.03",
+        "actions": [
+          "DefineVariables",
+          "ChooseDatasets",
+          "SelectBaselines",
+          "DesignAblations",
+          "RunPilot",
+          "AnalyzeResults",
+          "RiskCheck",
+          "ExpandData",
+          "ReRunPilot",
+          "FullRun",
+          "FullRun"
+        ]
+      }
+    },
+    "condition_threshold": 0.03,
+    "flexibility_rationale": "POP flexibility is beneficial at the decision point after RunPilot and AnalyzeResults. If the pilot effect size is below threshold \u03c4=0.03, the system can dynamically expand data collection or run additional pilot experiments before committing to a full study. This avoids wasting resources on underpowered experiments while allowing for adaptive resource allocation based on early results."
   }
 }

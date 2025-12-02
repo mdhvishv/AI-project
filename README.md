@@ -44,12 +44,29 @@ python -m src.ai_project.llm_demo
 # RL demo: train Q-learner and compare to baseline (may take a few seconds)
 python -m src.ai_project.rl_demo
 
-# Full end-to-end pipeline (fast RL mode):
+# Full end-to-end integrated pipeline (recommended):
 python -m src.ai_project.pipeline
+
+# Fast mode (fewer RL episodes for quick testing):
+python -m src.ai_project.pipeline --fast
 ```
 
+**Integrated Pipeline Flow:**
+1. **BN Analysis** → Selects top hypothesis based on posterior probability
+2. **Retrieval** → Finds supporting/contradicting evidence using BFS and A*
+3. **Planning** → Generates GraphPlan (concrete plan) and POP (conditional branches)
+4. **LLM Write-up** → Generates hypothesis statement, predictions, checklist, reviewer questions
+5. **RL Training** → Learns adaptive experiment strategy and compares to baseline
+
+The pipeline automatically passes data between modules:
+- BN hypothesis → Retrieval query
+- Retrieved evidence → LLM prompt (with citation placeholders)
+- Planned actions → LLM checklist alignment
+- All insights → RL state representation
+
 Generated artifacts
-- `bn_results.json`, `retrieval_results.json`, `planners_results.json`, `llm_writeup.md`, `rl_results.json`, and `pipeline_report.md` (created by demo scripts).
+- `bn_results.json`, `retrieval_results.json`, `planners_results.json`, `llm_writeup.md`, `rl_results.json`, `pipeline_report.md` (created by demo scripts)
+- Additional files: `llm_prompt.txt`, `llm_constraints.md`, and rationale files for each module
 
 Testing
 
